@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Семейная Книга Рецептов</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="stylesheet" href="./src/assets/style.css" />
+</head>
+<body>
+  <div id="app">
+    <header id="appHeader"></header>
+
+    <main class="container">
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Найти пирожки, творог, картофель..." />
+      </div>
+
+      <section class="categories-section">
+        <div class="section-label">КАТЕГОРИИ</div>
+        <div id="categoriesGrid" class="categories-grid"></div>
+      </section>
+
+      <section class="recipes-section">
+        <div class="list-header">
+          <h2 id="listTitle">Все рецепты</h2>
+          <span id="recipeCount" class="count-badge">0</span>
+          <button type="button" id="resetFilterBtn" class="reset-btn" style="display: none;">Сбросить</button>
+        </div>
+        <div id="recipeList" class="recipe-list"></div>
+      </section>
+    </main>
+
+    <button type="button" class="fab-add" id="openAddFormBtn">
+      <span>+</span>
+      <span>Добавить рецепт</span>
+    </button>
+
+    <!-- Модальное окно просмотра рецепта -->
+    <div id="detail-modal" class="modal">
+      <div class="modal-inner">
+        <button type="button" class="back-btn" id="closeDetailBtn">← Назад</button>
+        <div id="detailContent"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn" id="editRecipeBtn">Редактировать</button>
+          <button type="button" class="btn btn-danger" id="deleteRecipeBtn">Удалить</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Модальное окно добавления / редактирования рецепта --> 
+    <div id="form-modal" class="modal">
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <h2 id="formTitle">Новый рецепт</h2>
+          <button type="button" class="icon-close-btn" id="closeFormBtn" aria-label="Закрыть">✕</button>
+        </div>
+
+        <input type="hidden" id="editIndex" value="" />
+
+        <div class="form-group">
+          <label for="recipeName">Название рецепта *</label>
+          <input type="text" id="recipeName" placeholder="Например: Бабушкины блинчики" />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="recipeCategory">Категория</label>
+            <select id="recipeCategory">
+              <option value="Завтрак">🍳 Завтрак</option>
+              <option value="Обед">🍲 Обед</option>
+              <option value="Ужин">🥗 Ужин</option>
+              <option value="Выпечка">🥐 Выпечка</option>
+              <option value="Десерты">🍰 Десерты</option>
+              <option value="Салаты">🥒 Салаты</option>
+              <option value="На праздник">🎉 На праздник</option>
+              <option value="Эксперименты">🧪 Эксперименты</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="recipeTime">Время готовки</label>
+            <input type="text" id="recipeTime" placeholder="Например: 30 мин" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="recipeAuthor">Кто добавил / чей рецепт</label>
+          <input type="text" id="recipeAuthor" placeholder="Например: Мама, Бабушка" />
+        </div>
+
+        <div class="form-group">
+          <label for="recipeIngredients">Ингредиенты и граммовки *</label>
+          <textarea id="recipeIngredients" rows="3" placeholder="Мука — 500 г&#10;Молоко — 300 мл..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <div class="label-with-action">
+            <label for="recipeSteps">Процесс приготовления</label>
+            <button type="button" class="voice-btn" id="voiceStepsBtn">🎤 Надиктовать</button>
+          </div>
+          <textarea id="recipeSteps" rows="4" placeholder="Опишите процесс приготовления или надиктуйте голосом..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="recipePhotoFile">Фото или скриншот блюда</label>
+          <input type="file" id="recipePhotoFile" accept="image/*" />
+          <input type="text" id="recipePhoto" placeholder="Или вставьте ссылку (URL) на фото" style="margin-top: 8px;" />
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="cancelFormBtn">Отмена</button>
+          <button type="button" class="btn" id="saveRecipeBtn">Сохранить рецепт</button>
+        </div>
+      </div>
+    </div>
+
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>
