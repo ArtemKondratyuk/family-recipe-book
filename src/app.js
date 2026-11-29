@@ -1,5 +1,11 @@
 // src/app.js
 import { initTelegramApp } from "../services/telegram.js";
+import {
+  fetchRecipes,
+  addRecipe,
+  updateRecipe,
+  deleteRecipe
+} from "../services/firebase.js";
 import { renderHeader } from "../components/header.js";
 import { renderCategories } from "../components/categories.js";
 import { setupSearch, filterRecipes } from "../components/search.js";
@@ -55,9 +61,15 @@ const detailModal = setupRecipeModal({
   editBtn: document.getElementById("editRecipeBtn"),
   deleteBtn: document.getElementById("deleteRecipeBtn"),
   onEdit: (recipe) => recipeForm.openForEdit(recipe),
-  onDelete: (id) => {
-    recipes = recipes.filter((r) => r.id !== id);
-    refreshView();
+  onDelete: async (id) => {
+    try {
+      await deleteRecipe(id);
+      recipes = recipes.filter((r) => r.id !== id);
+      refreshView();
+    } catch (err) {
+      console.error(err);
+      alert("Не вдалося видалити рецепт із хмари.");
+    }
   }
 });
 
@@ -78,18 +90,22 @@ const recipeForm = setupRecipeForm({
   closeBtn: document.getElementById("closeFormBtn"),
   cancelBtn: document.getElementById("cancelFormBtn"),
   saveBtn: document.getElementById("saveRecipeBtn"),
-  onSave: (recipeData, editId) => {
-    if (editId) {
-      recipes = recipes.map((r) =>
-        r.id === editId ? { ...r, ...recipeData } : r
-      );
-    } else {
-      recipes.unshift({
-        id: String(Date.now()),
-        ...recipeData
-      });
+  onSave: async (recipeData, editId) => {
+    try {
+      if (editId) {
+        await updateRecipe(editId, recipeData);
+        recipes = recipes.map((r) =>
+          r.id === editId ? { ...r, ...recipeData } : r
+        );
+      } else {
+        const created = await addRecipe(recipeData);
+        recipes.unshift(created);
+      }
+      refreshView();
+    } catch (err) {
+      console.error(err);
+      alert("Помилка при збереженні рецепта в Firebase.");
     }
-    refreshView();
   }
 });
 
@@ -109,4 +125,20 @@ resetFilterBtn?.addEventListener("click", () => {
   refreshView();
 });
 
-refreshView();
+async function init() {
+  if (recipeListEl) {
+    recipeListEl.innerHTML = `<p style="color: var(--hint-color);">Завантаження рецептів із хмари...</p>`;
+  }
+
+  try {
+    recipes = await fetchRecipes();
+    refreshView();
+  } catch (err) {
+    console.error(err);
+    if (recipeListEl) {
+      recipeListEl.innerHTML = `<p style="color: #dc2626;">Не вдалося завантажити рецепти з бази даних.</p>`;
+    }
+  }
+}
+
+init();
